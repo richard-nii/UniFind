@@ -123,12 +123,5 @@ Open  →  In Progress  ⇄  Awaiting User  →  Resolved  →  Closed
 
 > Setup instructions will be added once the tech stack is finalised.
 
-```bash
-# Clone the repository
-git clone https://github.com/<your-org>/unifind.git
-cd unifind
-
-# Install dependencies and run (to be updated)
-```
 
 
