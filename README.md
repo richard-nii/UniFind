@@ -3,7 +3,7 @@
 **Campus Lost & Found and Helpdesk platform for the University of Ghana, Legon.**
 DCIT 415 Capstone Project
 
-![Status](https://img.shields.io/badge/status-M1%20requirements-blue)
+![Status](https://img.shields.io/badge/status-M2%20architecture-blue)
 ![Course](https://img.shields.io/badge/course-DCIT%20415-orange)
 <!-- CI badge goes here once .github/workflows/ci.yml is added (M5) -->
 
@@ -38,7 +38,7 @@ This release adds three features to the original scope:
 
 | Milestone | Deliverable | Location | Status |
 |---|---|---|---|
-| M1 – Requirements | Stakeholders, user stories + Gherkin, ISO 25010 NFRs, MoSCoW backlog, context map | [`docs/requirements.md`](docs/requirements.md) | 🟡 In progress |
+| M1 – Requirements | Stakeholders, user stories + Gherkin, ISO 25010 NFRs, MoSCoW backlog, context map | [`docs/requirements.md`](docs/requirements.md) | 🟢 Ready to submit |
 | M2 – Architecture | C4 L1–L3, 3 ADRs, quality-attribute scenarios | [`docs/architecture/`](docs/architecture), [`docs/adr/`](docs/adr) | ⚪ Not started |
 | M3 – Code quality | Standards, linter/formatter, debt register, refactoring PR | – | ⚪ Not started |
 | M4 – Containerised prototype | Dockerfile, docker-compose, `/health`, resilience pattern | `Dockerfile`, `docker-compose.yml` | ⚪ Not started |
