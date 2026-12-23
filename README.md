@@ -1,127 +1,143 @@
 # UniFind
 
-**A web-based campus support platform for the University of Ghana, Legon.**
+**Campus Lost & Found and Helpdesk platform for the University of Ghana, Legon.**
+DCIT 415 Capstone Project
 
-UniFind helps students and staff report lost or found items, submit support requests, track helpdesk tickets, and receive notifications, all in one place. The goal is to make campus support more organised, more transparent, and easier to access.
+![Status](https://img.shields.io/badge/status-M1%20requirements-blue)
+![Course](https://img.shields.io/badge/course-DCIT%20415-orange)
+<!-- CI badge goes here once .github/workflows/ci.yml is added (M5) -->
 
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Features](#features)
-- [User Roles](#user-roles)
-- [Status Workflows](#status-workflows)
-- [Non-Functional Requirements](#non-functional-requirements)
-- [Constraints & Assumptions](#constraints--assumptions)
-- [Getting Started](#getting-started)
----
-
-## Overview
-
-UniFind provides two main services:
+UniFind brings two campus services into one web platform:
 
 | Service | What it does |
 |---|---|
-| **Lost & Found** | Report lost or found items, search posts, and submit claims safely. |
-| **Campus Helpdesk** | Raise support requests for issues like Wi-Fi, accommodation, academic records, printing, and fees. |
+| **Lost & Found** | Report lost or found items, search and filter posts, and submit private claims. |
+| **Campus Helpdesk** | Raise support tickets (Wi-Fi, accommodation, academic records, printing, fees) and track them to resolution. |
 
-The full requirements are in the project's Software Requirements Specification (SRS).
+This release adds three features to the original scope:
 
----
-
-## Features
-
-The system is organised into seven modules.
-
-### 1. Authentication
-- Register with a University of Ghana student email address
-- Sign in and sign out
-- Email and password validation
-- Protected pages are blocked for unauthorised users
-
-### 2. Dashboard
-- Number of items reunited
-- Helpdesk performance overview
-- The user's open requests
-- Quick links to Lost & Found and the Helpdesk
-
-### 3. Lost & Found
-- Create lost-item or found-item posts with a **title, category, location, date, description**, and an **optional image**
-- Search and filter posts by type, category, and date
-- Submit private claims on items
-- Notifications for activity on your posts or claims
-
-### 4. Helpdesk
-- Create support tickets with a **subject, category, description, priority**, and supporting details
-- Each ticket gets a **unique reference number**
-- Messaging between users and agents inside the ticket
-- Expected response times shown for each ticket
-
-### 5. Notifications & Activity
-- Alerts for ticket updates, claim updates, and post activity
-- A personal activity history page
-
-### 6. Helpdesk Operations
-- Agent queue showing assigned and unassigned tickets
-- Assign tickets to teams or staff
-- Update ticket status
-- Highlights tickets at risk of missing their service-level (SLA) target
-
-### 7. Administration
-- Total items reunited
-- Ticket-resolution performance and average response time
-- Posts that need moderation
+- **QR-registered valuables:** register an item, print its QR label, and let a finder reach you without seeing your identity.
+- **Anonymous owner–finder messaging:** owners and finders talk through UniFind; no email, phone number or student ID is shared.
+- **Chain of custody:** every handover of a found item between collection points is logged, up to release to the verified owner.
 
 ---
 
-## User Roles
+## Contents
 
-| Role | Capabilities |
+- [Project status](#project-status)
+- [Documentation](#documentation)
+- [Architecture at a glance](#architecture-at-a-glance)
+- [Repository structure](#repository-structure)
+- [Getting started](#getting-started)
+- [How we work](#how-we-work)
+- [Team](#team)
+
+---
+
+## Project status
+
+| Milestone | Deliverable | Location | Status |
+|---|---|---|---|
+| M1 – Requirements | Stakeholders, user stories + Gherkin, ISO 25010 NFRs, MoSCoW backlog, context map | [`docs/requirements.md`](docs/requirements.md) | 🟡 In progress |
+| M2 – Architecture | C4 L1–L3, 3 ADRs, quality-attribute scenarios | [`docs/architecture/`](docs/architecture), [`docs/adr/`](docs/adr) | ⚪ Not started |
+| M3 – Code quality | Standards, linter/formatter, debt register, refactoring PR | – | ⚪ Not started |
+| M4 – Containerised prototype | Dockerfile, docker-compose, `/health`, resilience pattern | `Dockerfile`, `docker-compose.yml` | ⚪ Not started |
+| M5 – CI/CD | GitHub Actions pipeline, staging URL, SLO + runbook | `.github/workflows/ci.yml` | ⚪ Not started |
+| M6 – Testing | Test strategy, unit/integration/BDD/E2E, ≥ 70% branch coverage | `docs/TEST_STRATEGY.md`, [`tests/`](tests) | ⚪ Not started |
+| M7 – Security & privacy | Threat model (DFD + STRIDE), scans in CI, Act 843 mapping | `docs/THREAT_MODEL.md` | ⚪ Not started |
+| M8 – Plan & risk | WBS, PERT, CPM, risk register, RACI | `docs/PLAN.md` | ⚪ Not started |
+| Final | Working system on staging, report, demo | – | ⚪ Not started |
+
+**Staging URL:** to be added at M5.
+
+---
+
+## Documentation
+
+| Document | Purpose |
 |---|---|
-| **Student** | Main users. Register and sign in, create lost/found posts, search listings, submit claims, create and track tickets, receive notifications, view personal activity. |
-| **Staff** | Same core features as students, plus requests related to campus services. |
-| **Helpdesk Agent** | View incoming tickets, assign them to teams, update status, reply to users, and monitor tickets close to their response deadline. |
-| **Administrator** | Oversee the platform: view statistics, monitor helpdesk performance, review items needing moderation, and track resolved requests and response times. |
+| [`docs/requirements.md`](docs/requirements.md) | M1 requirements |
+| [`docs/ai-use.md`](docs/ai-use.md) | AI-use statement for every milestone (handbook Section 9) |
+| [`docs/adr/`](docs/adr) | Architecture Decision Records |
+| [`docs/architecture/`](docs/architecture) | C4 diagrams and quality scenarios |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branches, commits and pull-request rules |
 
 ---
 
-## Status Workflows
+## Architecture at a glance
 
-**Lost & Found items**
+**System context:** who uses UniFind and which external systems it depends on.
 
-```
-Lost / Found  →  Claimed  →  Resolved  →  Archived
-```
+![UniFind system context](docs/images/system-context.png)
 
-**Helpdesk tickets**
+**Bounded contexts:** each one becomes a module in [`src/`](src).
 
-```
-Open  →  In Progress  ⇄  Awaiting User  →  Resolved  →  Closed
-```
-
+![UniFind bounded context map](docs/images/bounded-context-map.png)
 
 ---
 
-## Constraints & Assumptions
+## Repository structure
 
-**Constraints**
-- Users must have a valid University of Ghana email address.
-- The first version may use **mock data** while the backend is under development.
-- Image uploads are limited to formats such as **JPG and PNG**.
-- The system requires an internet connection.
+```
+unifind/
+├── README.md
+├── CONTRIBUTING.md
+├── docs/
+│   ├── requirements.md      # M1
+│   ├── ai-use.md            # AI-use statements, one section per milestone
+│   ├── architecture/        # C4 diagrams, quality scenarios (M2)
+│   ├── adr/                 # ADR-001-*.md ... (M2)
+│   └── images/              # diagrams used in the docs
+├── src/                     # application code, one folder per bounded context
+│   ├── identity/            # users, roles, sign-in
+│   ├── lost-and-found/      # posts, search, claims
+│   ├── valuables-qr/        # valuables, QR identifiers, scans
+│   ├── messaging/           # anonymous owner–finder conversations
+│   ├── custody/             # collection points, custody events, release
+│   ├── helpdesk/            # tickets, agent queue, SLA
+│   ├── notifications/       # in-app notifications
+│   └── admin/               # dashboards, moderation, reporting
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── features/            # BDD (Gherkin)
+│   └── e2e/
+└── .github/                 # PR and issue templates; workflows/ci.yml at M5
+```
 
-**Assumptions**
-- Students and staff have a device and internet access.
-- The University provides or approves the authentication system.
-- Helpdesk staff are available to manage requests.
-- Administrators handle moderation and service monitoring.
+Still to come: `Dockerfile` and `docker-compose.yml` (M4), `.github/workflows/ci.yml` (M5), `docs/TEST_STRATEGY.md` (M6), `docs/THREAT_MODEL.md` (M7), `docs/PLAN.md` (M8).
 
 ---
 
-## Getting Started
+## Getting started
 
-> Setup instructions will be added once the tech stack is finalised.
+> Setup instructions will be added once the tech stack is agreed (to be recorded as an ADR in [`docs/adr/`](docs/adr)).
 
+---
 
+## How we work
 
+- Nobody pushes to `main`. Work on a feature branch and open a pull request.
+- Every pull request needs **at least one review** before merging.
+- Each pull request links its GitHub issue or user story (for example `US-08`).
+- Use only test data. No real personal data and no real credentials, ever.
+
+Full rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+## Team
+
+| Member | Role |
+|---|---|
+| Erin | Project Manager and Product Owner |
+| Nesta | Technical Lead and Architect |
+| Faa-ez | Frontend: Lost & Found |
+| Rophel | Frontend: Helpdesk and Admin |
+| Franklin | Backend: Authentication and Lost & Found |
+| Ileme | Backend: Database and Helpdesk |
+| Richie | QA, Security and DevOps |
+
+---
+
+*AI tools were used in this project and are disclosed in [`docs/ai-use.md`](docs/ai-use.md).*
