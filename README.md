@@ -88,15 +88,20 @@ unifind/
 │   ├── architecture/        # C4 diagrams, quality scenarios (M2)
 │   ├── adr/                 # ADR-001-*.md ... (M2)
 │   └── images/              # diagrams used in the docs
-├── src/                     # application code, one folder per bounded context
-│   ├── identity/            # users, roles, sign-in
-│   ├── lost-and-found/      # posts, search, claims
-│   ├── valuables-qr/        # valuables, QR identifiers, scans
-│   ├── messaging/           # anonymous owner–finder conversations
-│   ├── custody/             # collection points, custody events, release
-│   ├── helpdesk/            # tickets, agent queue, SLA
-│   ├── notifications/       # in-app notifications
-│   └── admin/               # dashboards, moderation, reporting
+├── src/                     # API (Node.js/Express), modular monolith (ADR-002)
+│   ├── app.js               # builds the Express app
+│   ├── server.js            # starts it
+│   ├── shared/              # config, HTTP errors, auth middleware, data access, event bus
+│   └── modules/             # one folder per bounded context
+│       ├── identity/        # users, roles, sign-in (M3: working end to end)
+│       ├── lost-found/      # posts, search, claims
+│       ├── valuables-qr/    # valuables, QR identifiers, scans
+│       ├── messaging/       # anonymous owner–finder conversations
+│       ├── custody/         # collection points, custody events, release
+│       ├── helpdesk/        # tickets, agent queue, SLA
+│       ├── notifications/   # in-app notifications
+│       └── admin-reporting/ # dashboards, moderation, reporting
+├── db/migrations/           # SQL migrations, run with npm run db:migrate
 ├── tests/
 │   ├── unit/
 │   ├── integration/
@@ -111,7 +116,25 @@ Still to come: `Dockerfile` and `docker-compose.yml` (M4), `.github/workflows/ci
 
 ## Getting started
 
-> Setup instructions will be added once the tech stack is agreed (to be recorded as an ADR in [`docs/adr/`](docs/adr)).
+API (needs Node.js 20+ and a local PostgreSQL with test data only):
+
+```bash
+npm install
+cp .env.example .env        # then set DATABASE_URL and JWT_SECRET
+npm run db:migrate
+npm run dev                 # http://localhost:4000/health
+npm test                    # no database needed
+```
+
+| Method | Path | Auth | Story |
+|---|---|---|---|
+| GET | `/health` | public | M4 health check |
+| POST | `/api/auth/register` | public | US-20 |
+| POST | `/api/auth/sign-in` | public, sets an httpOnly cookie | US-21 |
+| POST | `/api/auth/sign-out` | clears the cookie | US-21 |
+| GET | `/api/auth/me` | signed in | US-21, US-22 |
+
+Errors come back as `{ "error": { "code", "message" } }`.
 
 ---
 
